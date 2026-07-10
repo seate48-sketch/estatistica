@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0F2D52">
+    <title>SEATE - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== ESTILOS DO DASHBOARD ===== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .dashboard-header h2 {
+            color: var(--azul-marinho);
+            font-size: 1.5rem;
+            border-left: 4px solid var(--destaque);
+            padding-left: 16px;
+            margin: 0;
+        }
+        .dashboard-filtros {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .dashboard-filtros select,
+        .dashboard-filtros input {
+            padding: 8px 14px;
+            border: 2px solid var(--cinza-borda);
+            border-radius: 30px;
+            font-size: 0.85rem;
+            background: var(--branco);
+            cursor: pointer;
+        }
+        .dashboard-filtros select:focus,
+        .dashboard-filtros input:focus {
+            outline: none;
+            border-color: var(--destaque);
+        }
+        .dashboard-filtros .btn {
+            padding: 8px 20px;
+            font-size: 0.8rem;
+        }
+
+        /* ===== CARDS DE KPIs ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--branco);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--cinza-borda);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .kpi-card .kpi-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .kpi-card .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--azul-marinho);
+        }
+        .kpi-card .kpi-label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        .kpi-card .kpi-variacao {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        .kpi-card .kpi-variacao.positivo { color: var(--verde); }
+        .kpi-card .kpi-variacao.negativo { color: var(--perigo); }
+
+        /* ===== GRID DE GRÁFICOS ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .dashboard-grid .grafico-card {
+            background: var(--branco);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--cinza-borda);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .dashboard-grid .grafico-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .dashboard-grid .grafico-card h4 {
+            color: var(--azul-marinho);
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dashboard-grid .grafico-card h4 .badge-grafico {
+            font-size: 0.6rem;
+            background: var(--cinza-claro);
+            color: #666;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 400;
+        }
+        .dashboard-grid .grafico-card canvas {
+            max-height: 220px;
+            width: 100% !important;
+        }
+        .dashboard-grid .grafico-full {
+            grid-column: 1 / -1;
+        }
+        .dashboard-grid .grafico-full canvas {
+            max-height: 200px;
+        }
+
+        /* ===== BOTÃO PARA ALTERNAR VISUALIZAÇÃO ===== */
+        .btn-dashboard-toggle {
+            background: var(--azul-institucional);
+            color: var(--branco);
+            border: none;
+            border-radius: 30px;
+            padding: 10px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .btn-dashboard-toggle:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        .btn-dashboard-toggle.active {
+            background: var(--destaque);
+            color: var(--azul-marinho);
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-grid .grafico-full {
+                grid-column: 1;
+            }
+        }
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .dashboard-filtros {
+                justify-content: center;
+            }
+            .dashboard-grid .grafico-card canvas {
+                max-height: 180px;
+            }
+        }
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-filtros {
+                flex-direction: column;
+                width: 100%;
+            }
+            .dashboard-filtros select,
+            .dashboard-filtros input,
+            .dashboard-filtros .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header class="header">
+        <div class="logo-area">
+            <div class="logo-placeholder">
+                <img src="image.png" alt="Justica Federal - SJDF" class="logo-img">
+            </div>
+            <div class="header-titles">
+                <h1>SEATE - Dashboard</h1>
+                <p>Painel de Controle e Indicadores</p>
+            </div>
+        </div>
+        <div class="header-info">
+            <div class="user-box"><span class="label">Perfil:</span><span class="value">Administrador</span></div>
+            <span class="version-tag">V.01.2026</span>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <!-- ===== TABS ===== -->
+        <div class="tabs">
+            <a href="index.html" class="tab-link">Principal</a>
+            <a href="servidores.html" class="tab-link">Servidores/Colaboradores</a>
+            <a href="atividades.html" class="tab-link">Adicionar/Atividades</a>
+            <a href="atribuicoes.html" class="tab-link">Atribuir/Atividades</a>
+            <a href="visualizar.html" class="tab-link">Distribuição/Atividades</a>
+            <a href="estatistica.html" class="tab-link">Estatística</a>
+            <a href="dashboard.html" class="tab-link active">Dashboard</a>
+        </div>
+        
+        <div class="tab-content active">
+            <!-- ===== HEADER DO DASHBOARD ===== -->
+            <div class="dashboard-header">
+                <h2>📊 Painel de Controle</h2>
+                <div class="dashboard-filtros">
+                    <select id="dashboardAno">
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                    </select>
+                    <select id="dashboardSetor">
+                        <option value="todos">Todos os Setores</option>
+                        <option value="SEATE">SEATE</option>
+                        <option value="NAHORA">NAHORA</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="atualizarDashboard()">Atualizar</button>
+                    <button class="btn-dashboard-toggle" id="btnToggleAtualizacao" onclick="toggleAtualizacaoAutomatica()">
+                        🔄 Atualização Automática
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== KPI CARDS ===== -->
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">📋</div>
+                    <div class="kpi-value" id="kpiTotalAtividades">--</div>
+                    <div class="kpi-label">Total de Atividades</div>
+                    <div class="kpi-variacao positivo" id="kpiVariacaoAtividades">▲ 0%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">👤</div>
+                    <div class="kpi-value" id="kpiTotalServidores">--</div>
+                    <div class="kpi-label">Servidores Ativos</div>
+                    <div class="kpi-variacao" id="kpiVariacaoServidores">--</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">📊</div>
+                    <div class="kpi-value" id="kpiMediaAtividades">--</div>
+                    <div class="kpi-label">Média por Servidor</div>
+                    <div class="kpi-variacao" id="kpiVariacaoMedia">--</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🏆</div>
+                    <div class="kpi-value" id="kpiTopServidor">--</div>
+                    <div class="kpi-label">Servidor Destaque</div>
+                    <div class="kpi-variacao" id="kpiTopQuantidade">-- atividades</div>
+                </div>
+            </div>
+
+            <!-- ===== GRID DE GRÁFICOS ===== -->
+            <div class="dashboard-grid" id="dashboardGrid">
+                <!-- GRÁFICO 1: Evolução Anual -->
+                <div class="grafico-card grafico-full">
+                    <h4>📈 Evolução Anual <span class="badge-grafico">SEATE vs NAHORA</span></h4>
+                    <canvas id="graficoEvolucaoAnual"></canvas>
+                </div>
+
+                <!-- GRÁFICO 2: Distribuição por Setor (Rosca) -->
+                <div class="grafico-card">
+                    <h4>🎯 Distribuição por Setor <span class="badge-grafico">2026</span></h4>
+                    <canvas id="graficoDistribuicaoSetor"></canvas>
+                </div>
+
+                <!-- GRÁFICO 3: Top 5 Atividades -->
+                <div class="grafico-card">
+                    <h4>🏆 Top 5 Atividades <span class="badge-grafico">Mais realizadas</span></h4>
+                    <canvas id="graficoTopAtividades"></canvas>
+                </div>
+
+                <!-- GRÁFICO 4: Evolução Mensal 2026 -->
+                <div class="grafico-card grafico-full">
+                    <h4>📊 Evolução Mensal 2026 <span class="badge-grafico">SEATE + NAHORA</span></h4>
+                    <canvas id="graficoMensal2026"></canvas>
+                </div>
+
+                <!-- GRÁFICO 5: Atividades por Servidor -->
+                <div class="grafico-card grafico-full">
+                    <h4>👤 Atividades por Servidor <span class="badge-grafico">Top 10</span></h4>
+                    <canvas id="graficoServidores"></canvas>
+                </div>
+            </div>
+
+            <!-- ===== LEGENDA ===== -->
+            <div style="text-align:center; font-size:0.7rem; color:#888; padding: 16px 0;">
+                💡 Clique nos elementos dos gráficos para ver mais detalhes | Dados atualizados em tempo real
+            </div>
+        </div>
+    </main>
+    <div class="footer">SEATE - Sistema de Gestão de Atividades | Justiça Federal - SJDF</div>
+</div>
+
+<script src="common.js"></script>
+<script>
+// ============================================================
+// VARIÁVEIS GLOBAIS
+// ============================================================
+let atualizacaoAutomatica = true;
+let intervaloAtualizacao = null;
+let charts = {};
+
+// ============================================================
+// DADOS FIXOS (2022 a 2025)
+// ============================================================
+const dadosFixos = {
+    "2022": { seate: 110686, nahora: 7929, totalGeral: 118615 },
+    "2023": { seate: 99641, nahora: 9722, totalGeral: 109363 },
+    "2024": { seate: 87980, nahora: 10930, totalGeral: 98910 },
+    "2025": { seate: 92894, nahora: 9955, totalGeral: 102849 }
+};
+
+// ============================================================
+// CALCULAR TOTAL 2026
+// ============================================================
+function calcularTotal2026() {
+    var total = 0;
+    var mesStr = String(mesConfigurado + 1).padStart(2, "0");
+    var anoMesBusca = "2026-" + mesStr;
+    
+    for (var i = 0; i < servidores.length; i++) {
+        var nome = servidores[i];
+        var chave = "seate_v5_" + nome;
+        var registros = localStorage.getItem(chave);
+        if (registros) {
+            try {
+                var dados = JSON.parse(registros);
+                for (var data in dados) {
+                    if (data.startsWith(anoMesBusca) && dados[data]?.atividades) {
+                        var atividadesDia = dados[data].atividades;
+                        for (var ativ in atividadesDia) {
+                            total += atividadesDia[ativ] || 0;
+                        }
+                    }
+                }
+            } catch(e) {}
+        }
+    }
+    return total;
+}
+
+// ============================================================
+// CALCULAR DADOS POR ANO
+// ============================================================
+function getDadosAno(ano) {
+    if (ano === "2026") {
+        var total2026 = calcularTotal2026();
+        return {
+            seate: Math.round(total2026 * 0.9),
+            nahora: Math.round(total2026 * 0.1),
+            totalGeral: total2026
+        };
+    }
+    return dadosFixos[ano] || { seate: 0, nahora: 0, totalGeral: 0 };
+}
+
+// ============================================================
+// CALCULAR DADOS MENSAIS 2026
+// ============================================================
+function calcularDadosMensais2026() {
+    var meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    var mesesCompletos = ["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    var totaisMensais = {};
+    
+    for (var i = 0; i < meses.length; i++) {
+        totaisMensais[meses[i]] = 0;
+    }
+    
+    for (var i = 0; i < servidores.length; i++) {
+        var nome = servidores[i];
+        var chave = "seate_v5_" + nome;
+        var registros = localStorage.getItem(chave);
+        
+        if (registros) {
+            try {
+                var dados = JSON.parse(registros);
+                for (var data in dados) {
+                    if (data.startsWith("2026-") && dados[data]?.atividades) {
+                        var partes = data.split("-");
+                        var mesNum = parseInt(partes[1]) - 1;
+                        var mesNome = meses[mesNum];
+                        var atividadesDia = dados[data].atividades;
+                        var totalDia = 0;
+                        for (var ativ in atividadesDia) {
+                            totalDia += atividadesDia[ativ] || 0;
+                        }
+                        totaisMensais[mesNome] += totalDia;
+                    }
+                }
+            } catch(e) {}
+        }
+    }
+    
+    return totaisMensais;
+}
+
+// ============================================================
+// CALCULAR TOP ATIVIDADES
+// ============================================================
+function calcularTopAtividades() {
+    var todasAtividades = {};
+    var anos = ['2022', '2023', '2024', '2025', '2026'];
+    
+    for (var a = 0; a < anos.length; a++) {
+        var ano = anos[a];
+        var dadosAno = dadosPreenchidos ? dadosPreenchidos[ano] : null;
+        if (!dadosAno) continue;
+        
+        if (dadosAno["SEATE"]) {
+            for (var ativ in dadosAno["SEATE"]) {
+                var valor = dadosAno["SEATE"][ativ];
+                if (Array.isArray(valor)) {
+                    valor = valor.reduce(function(s, v) { return s + v; }, 0);
+                }
+                if (!todasAtividades[ativ]) todasAtividades[ativ] = 0;
+                todasAtividades[ativ] += valor;
+            }
+        }
+        
+        if (dadosAno["NAHORA"]) {
+            for (var ativ in dadosAno["NAHORA"]) {
+                var valor = dadosAno["NAHORA"][ativ];
+                if (Array.isArray(valor)) {
+                    valor = valor.reduce(function(s, v) { return s + v; }, 0);
+                }
+                if (!todasAtividades[ativ]) todasAtividades[ativ] = 0;
+                todasAtividades[ativ] += valor;
+            }
+        }
+    }
+    
+    var items = [];
+    for (var ativ in todasAtividades) {
+        items.push({ nome: ativ, total: todasAtividades[ativ] });
+    }
+    items.sort(function(a, b) { return b.total - a.total; });
+    return items.slice(0, 5);
+}
+
+// ============================================================
+// CALCULAR ATIVIDADES POR SERVIDOR
+// ============================================================
+function calcularAtividadesPorServidor() {
+    var countServ = {};
+    for (var a in atribuicoes) {
+        for (var j = 0; j < atribuicoes[a].length; j++) {
+            var serv = atribuicoes[a][j];
+            countServ[serv] = (countServ[serv] || 0) + 1;
+        }
+    }
+    var items = Object.entries(countServ).map(function(entry) {
+        return { nome: entry[0], total: entry[1] };
+    });
+    items.sort(function(a, b) { return b.total - a.total; });
+    return items.slice(0, 10);
+}
+
+// ============================================================
+// KPI CARDS
+// ============================================================
+function atualizarKPIs() {
+    var totalAtividades = 0;
+    var servidoresAtivos = 0;
+    var totalPorServidor = {};
+    
+    // Calcular total de atividades por servidor
+    for (var a in atribuicoes) {
+        for (var j = 0; j < atribuicoes[a].length; j++) {
+            var serv = atribuicoes[a][j];
+            totalPorServidor[serv] = (totalPorServidor[serv] || 0) + 1;
+            totalAtividades++;
+        }
+    }
+    
+    // Servidores ativos = com pelo menos 1 atividade
+    servidoresAtivos = Object.keys(totalPorServidor).length;
+    
+    // Média por servidor
+    var media = servidoresAtivos > 0 ? Math.round(totalAtividades / servidoresAtivos) : 0;
+    
+    // Top servidor
+    var topServidor = "";
+    var topQuantidade = 0;
+    for (var serv in totalPorServidor) {
+        if (totalPorServidor[serv] > topQuantidade) {
+            topQuantidade = totalPorServidor[serv];
+            topServidor = serv;
+        }
+    }
+    
+    // Atualizar DOM
+    document.getElementById("kpiTotalAtividades").textContent = totalAtividades.toLocaleString();
+    document.getElementById("kpiTotalServidores").textContent = servidoresAtivos;
+    document.getElementById("kpiMediaAtividades").textContent = media;
+    document.getElementById("kpiTopServidor").textContent = topServidor || "--";
+    document.getElementById("kpiTopQuantidade").textContent = topQuantidade > 0 ? topQuantidade + " atividades" : "--";
+}
+
+// ============================================================
+// DESTRUIR GRÁFICOS EXISTENTES
+// ============================================================
+function destroyCharts() {
+    for (var key in charts) {
+        if (charts[key]) {
+            charts[key].destroy();
+            charts[key] = null;
+        }
+    }
+}
+
+// ============================================================
+// GRÁFICO 1: EVOLUÇÃO ANUAL
+// ============================================================
+function criarGraficoEvolucaoAnual() {
+    var ctx = document.getElementById('graficoEvolucaoAnual').getContext('2d');
+    var anos = ['2022', '2023', '2024', '2025', '2026'];
+    var seateValues = [];
+    var nahoraValues = [];
+    
+    for (var i = 0; i < anos.length; i++) {
+        var dados = getDadosAno(anos[i]);
+        seateValues.push(dados.seate || 0);
+        nahoraValues.push(dados.nahora || 0);
+    }
+    
+    charts.graficoEvolucaoAnual = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: anos,
+            datasets: [
+                {
+                    label: 'SEATE',
+                    data: seateValues,
+                    backgroundColor: ['#0F2D52', '#1A3D6B', '#264D84', '#315E9C', '#3D6EB5'],
+                    borderColor: '#0F2D52',
+                    borderWidth: 1,
+                    borderRadius: 4
+                },
+                {
+                    label: 'NAHORA',
+                    data: nahoraValues,
+                    backgroundColor: ['#B30000', '#CC3333', '#E66666', '#FF9999', '#FFCCCC'],
+                    borderColor: '#B30000',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { boxWidth: 12, padding: 12, font: { size: 10 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) { return value.toLocaleString(); },
+                        font: { size: 9 }
+                    }
+                },
+                x: {
+                    ticks: { font: { size: 10 } }
+                }
+            },
+            onClick: function(event, elements) {
+                if (elements.length > 0) {
+                    var index = elements[0].index;
+                    var anos = ['2022', '2023', '2024', '2025', '2026'];
+                    var ano = anos[index];
+                    window.location.href = 'estatistica.html?ano=' + ano;
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// GRÁFICO 2: DISTRIBUIÇÃO POR SETOR (ROSCO)
+// ============================================================
+function criarGraficoDistribuicaoSetor() {
+    var ctx = document.getElementById('graficoDistribuicaoSetor').getContext('2d');
+    var dados2026 = getDadosAno('2026');
+    var total = dados2026.seate + dados2026.nahora;
+    
+    charts.graficoDistribuicaoSetor = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['SEATE', 'NAHORA'],
+            datasets: [{
+                data: [dados2026.seate || 0, dados2026.nahora || 0],
+                backgroundColor: ['#0F2D52', '#B30000'],
+                borderColor: ['#0F2D52', '#B30000'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 12, padding: 12, font: { size: 10 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var label = context.label || '';
+                            var value = context.parsed || 0;
+                            var total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                            var percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                            return label + ': ' + value.toLocaleString() + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// GRÁFICO 3: TOP 5 ATIVIDADES
+// ============================================================
+function criarGraficoTopAtividades() {
+    var ctx = document.getElementById('graficoTopAtividades').getContext('2d');
+    var top5 = calcularTopAtividades();
+    var labels = top5.map(function(item) { return item.nome; });
+    var valores = top5.map(function(item) { return item.total; });
+    var cores = ['#0F2D52', '#1F4E79', '#3B80C0', '#639CD0', '#8BB8E0'];
+    
+    charts.graficoTopAtividades = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Total (2022-2026)',
+                data: valores,
+                backgroundColor: cores,
+                borderColor: cores.map(function(c) { return c; }),
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Total: ' + context.parsed.x.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { font: { size: 8 } }
+                },
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) { return value.toLocaleString(); },
+                        font: { size: 9 }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// GRÁFICO 4: EVOLUÇÃO MENSAL 2026
+// ============================================================
+function criarGraficoMensal2026() {
+    var ctx = document.getElementById('graficoMensal2026').getContext('2d');
+    var meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    var dadosMensais = calcularDadosMensais2026();
+    var valores = [];
+    
+    for (var i = 0; i < meses.length; i++) {
+        valores.push(dadosMensais[meses[i]] || 0);
+    }
+    
+    var coresMensal = ['#B3D4F0','#8BB8E0','#639CD0','#3B80C0','#1A5EA8','#0F2D52','#1A5EA8','#3B80C0','#639CD0','#8BB8E0','#B3D4F0','#D0E8F5'];
+    
+    charts.graficoMensal2026 = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: meses,
+            datasets: [{
+                label: 'Atividades 2026',
+                data: valores,
+                backgroundColor: coresMensal,
+                borderColor: coresMensal,
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Total: ' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) { return value.toLocaleString(); },
+                        font: { size: 9 }
+                    }
+                },
+                x: {
+                    ticks: { font: { size: 9 } }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// GRÁFICO 5: ATIVIDADES POR SERVIDOR
+// ============================================================
+function criarGraficoServidores() {
+    var ctx = document.getElementById('graficoServidores').getContext('2d');
+    var dadosServidores = calcularAtividadesPorServidor();
+    var labels = dadosServidores.map(function(item) { return item.nome; });
+    var valores = dadosServidores.map(function(item) { return item.total; });
+    
+    var cores = ['#0F2D52','#1F4E79','#3B80C0','#639CD0','#8BB8E0','#B3D4F0','#D0E8F5','#B3D4F0','#8BB8E0','#639CD0'];
+    
+    charts.graficoServidores = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Quantidade de Atividades',
+                data: valores,
+                backgroundColor: cores.slice(0, valores.length),
+                borderColor: cores.slice(0, valores.length),
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.x + ' atividades';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { font: { size: 9 } }
+                },
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) { return value; },
+                        font: { size: 9 }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// ATUALIZAR DASHBOARD COMPLETO
+// ============================================================
+function atualizarDashboard() {
+    destroyCharts();
+    atualizarKPIs();
+    
+    setTimeout(function() {
+        criarGraficoEvolucaoAnual();
+        criarGraficoDistribuicaoSetor();
+        criarGraficoTopAtividades();
+        criarGraficoMensal2026();
+        criarGraficoServidores();
+    }, 100);
+}
+
+// ============================================================
+// ATUALIZAÇÃO AUTOMÁTICA
+// ============================================================
+function toggleAtualizacaoAutomatica() {
+    atualizacaoAutomatica = !atualizacaoAutomatica;
+    var btn = document.getElementById('btnToggleAtualizacao');
+    
+    if (atualizacaoAutomatica) {
+        btn.textContent = '🔄 Atualização Automática';
+        btn.classList.remove('active');
+        iniciarAtualizacaoAutomatica();
+        feedback('Atualização automática ativada!');
+    } else {
+        btn.textContent = '⏸️ Pausado';
+        btn.classList.add('active');
+        pararAtualizacaoAutomatica();
+        feedback('Atualização automática pausada.');
+    }
+}
+
+function iniciarAtualizacaoAutomatica() {
+    if (intervaloAtualizacao) {
+        clearInterval(intervaloAtualizacao);
+    }
+    intervaloAtualizacao = setInterval(function() {
+        if (atualizacaoAutomatica) {
+            atualizarDashboard();
+        }
+    }, 60000); // Atualiza a cada 60 segundos
+}
+
+function pararAtualizacaoAutomatica() {
+    if (intervaloAtualizacao) {
+        clearInterval(intervaloAtualizacao);
+        intervaloAtualizacao = null;
+    }
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+function initDashboard() {
+    carregarDados();
+    atualizarDashboard();
+    iniciarAtualizacaoAutomatica();
+    
+    // Event listener para trocar ano
+    document.getElementById('dashboardAno').addEventListener('change', function() {
+        // Por enquanto apenas atualiza, futuramente pode filtrar
+        atualizarDashboard();
+    });
+    
+    document.getElementById('dashboardSetor').addEventListener('change', function() {
+        // Por enquanto apenas atualiza, futuramente pode filtrar
+        atualizarDashboard();
+    });
+}
+
+// Aguardar dados carregarem
+setTimeout(initDashboard, 500);
+
+// ============================================================
+// DADOS PRÉ-PREENCHIDOS (para compatibilidade)
+// ============================================================
+const dadosPreenchidos = window.dadosPreenchidos || {
+    "2022": { "SEATE": {}, "NAHORA": {} },
+    "2023": { "SEATE": {}, "NAHORA": {} },
+    "2024": { "SEATE": {}, "NAHORA": {} },
+    "2025": { "SEATE": {}, "NAHORA": {} }
+};
+</script>
+</body>
+</html>
