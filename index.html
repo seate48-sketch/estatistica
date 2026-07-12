@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        /* ===== ESTILOS COMPLETOS (mantidos) ===== */
         .linha-busca-botao {
             display: flex;
             gap: 16px;
@@ -586,6 +585,23 @@
             width: 90%;
         }
         
+        .btn-relatorio-atividade {
+            background: var(--azul-institucional);
+            color: var(--branco);
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .btn-relatorio-atividade:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        
         @media (max-width: 768px) {
             .card-duplo .card-metade {
                 flex: 1 1 100%;
@@ -675,7 +691,6 @@
         </div>
         
         <div class="tab-content active" id="tab-principal">
-            <!-- ===== CARD: MÊS DE REFERÊNCIA + DADOS ESTATÍSTICOS ===== -->
             <div class="card card-duplo">
                 <div class="card-metade">
                     <h3>Mês de Referência</h3>
@@ -712,13 +727,11 @@
                 </div>
             </div>
             
-            <!-- ===== CARD: INDICADORES GERAIS ===== -->
             <div class="card">
                 <h3>Indicadores Gerais</h3>
                 <div class="indicadores-grid" id="indicadoresGrid"></div>
             </div>
             
-            <!-- ===== CARD: STATUS DOS SERVIDORES ===== -->
             <div class="card">
                 <div class="card-header-com-botao">
                     <h3>Status dos Servidores / Colaboradores</h3>
@@ -727,13 +740,11 @@
                 <div id="listaFuncionariosPrincipal" class="lista-funcionarios-principal"></div>
             </div>
 
-            <!-- ===== CARD: ACESSO RÁPIDO ===== -->
             <div class="card">
                 <h3>Acesso Rápido aos Registros</h3>
                 <div id="acessoRapidoLista" class="acesso-rapido-grid"></div>
             </div>
 
-            <!-- ===== CARD: COMUNICAÇÃO ===== -->
             <div class="card">
                 <h3>Comunicação com os Funcionários</h3>
                 <div class="comunicados-tres-colunas">
@@ -797,15 +808,13 @@
     <div class="footer">SEATE - Sistema de Gestão de Atividades | Justiça Federal - SJDF</div>
 </div>
 
-<!-- Modal Edição Servidor -->
 <div id="modalEdicaoServidor" class="modal-edicao-servidor"><div class="modal-edicao-servidor-content"><div class="modal-edicao-servidor-header"><h3>Editar Servidor</h3><span class="modal-close" onclick="fecharModalEdicaoServidor()">&times;</span></div><div class="modal-edicao-servidor-body"><div class="form-group"><label>Nome</label><input type="text" id="modalEditarNome"></div><div class="form-group"><label>Lotação</label><select id="modalEditarLotacao"><option value="SEATE">SEATE</option><option value="NAHORA">NAHORA</option><option value="DIGITALIZAÇÃO">DIGITALIZAÇÃO</option></select></div></div><div class="modal-edicao-servidor-footer"><button class="btn btn-neutral" onclick="fecharModalEdicaoServidor()">Cancelar</button><button class="btn btn-primary" onclick="confirmarEdicaoServidor()">Salvar</button></div></div></div>
 
-<!-- ===== MODAL ESTATÍSTICA COM BOTÃO ANALISAR ===== -->
 <div id="modalEstatistica" class="modal-estatistica">
     <div class="modal-estatistica-content">
         <div class="modal-estatistica-header">
             <h3><span id="modalEstatisticaTitulo">Alimentar Dados Estatísticos - 2022</span></h3>
-            <button class="btn-travar" id="btnTravarEdicao" onclick="alternarTravarEdicao()">🔒 Travar Edição</button>
+            <button class="btn-travar" id="btnTravarEdicao" onclick="alternarTravarEdicao()">Travar Edição</button>
             <span class="modal-close" onclick="fecharModalEstatistica()">&times;</span>
         </div>
         <div class="modal-estatistica-body">
@@ -813,17 +822,16 @@
         </div>
         <div class="modal-estatistica-footer">
             <button class="btn btn-primary" onclick="salvarDadosEstatisticaModal()">Salvar</button>
-            <button class="btn btn-primary" onclick="fecharModalEstatistica(); abrirModalAnaliseAtividade(anoEstatisticaSelecionado);" style="background:var(--destaque); color:var(--azul-marinho);">📊 Analisar Atividades</button>
             <button class="btn btn-neutral" onclick="fecharModalEstatistica()">Cancelar</button>
+            <button class="btn-relatorio-atividade" onclick="gerarRelatorioAtividade()">Gerar Relatório por Atividade</button>
         </div>
     </div>
 </div>
 
-<!-- ===== MODAL GRÁFICO EVOLUÇÃO ANUAL ===== -->
 <div id="modalGraficoEvolucao" class="modal-estatistica modal-grafico">
     <div class="modal-estatistica-content">
         <div class="modal-estatistica-header">
-            <h3>📊 Evolução Anual - TOTAL GERAL</h3>
+            <h3>Evolução Anual - TOTAL GERAL</h3>
             <span class="modal-close" onclick="fecharModalGraficoEvolucao()">&times;</span>
         </div>
         <div class="modal-estatistica-body">
@@ -877,7 +885,7 @@ const dadosFixos = {
     }
 };
 
-// ==================== DADOS ESTATÍSTICOS PRÉ-PREENCHIDOS (PARA DETALHAMENTO) ====================
+// ==================== DADOS ESTATÍSTICOS PRÉ-PREENCHIDOS ====================
 const dadosPreenchidos = {
     "2022": {
         "SEATE": {
@@ -1110,6 +1118,30 @@ function calcularTotal2026() {
     return total;
 }
 
+// ==================== CALCULAR TOTAL 2026 (TODOS OS MESES) ====================
+function calcularTotal2026Completo() {
+    var total = 0;
+    for (var i = 0; i < servidores.length; i++) {
+        var nome = servidores[i];
+        var chave = "seate_v5_" + nome;
+        var registros = localStorage.getItem(chave);
+        if (registros) {
+            try {
+                var dados = JSON.parse(registros);
+                for (var data in dados) {
+                    if (data.startsWith("2026-") && dados[data]?.atividades) {
+                        var atividadesDia = dados[data].atividades;
+                        for (var ativ in atividadesDia) {
+                            total += atividadesDia[ativ] || 0;
+                        }
+                    }
+                }
+            } catch(e) {}
+        }
+    }
+    return total;
+}
+
 // ==================== CALCULAR DADOS MENSAIS 2026 ====================
 function calcularDadosMensais2026() {
     var meses = ["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -1174,7 +1206,7 @@ function renderizarIndicadores() {
         var nahoraTotal = 0;
         
         if (is2026) {
-            var total2026 = calcularTotal2026();
+            var total2026 = calcularTotal2026Completo();
             seateTotal = Math.round(total2026 * 0.9);
             nahoraTotal = Math.round(total2026 * 0.1);
         } else {
@@ -1197,7 +1229,7 @@ function renderizarIndicadores() {
         var nahoraTotal = 0;
         
         if (is2026) {
-            var total2026 = calcularTotal2026();
+            var total2026 = calcularTotal2026Completo();
             seateTotal = Math.round(total2026 * 0.9);
             nahoraTotal = Math.round(total2026 * 0.1);
         } else {
@@ -1229,13 +1261,78 @@ function renderizarIndicadores() {
     container.innerHTML = html;
 }
 
-// ==================== ABRIR MODAL INDICADOR ====================
-var edicaoTravada = false;
+// ==================== VARIÁVEIS DE TRAVA INDIVIDUAL ====================
+var edicaoTravada2022 = false;
+var edicaoTravada2023 = false;
+var edicaoTravada2024 = false;
+var edicaoTravada2025 = false;
+var edicaoTravada2026 = false;
 
+// ==================== FUNÇÃO PARA ALTERNAR TRAVAR EDIÇÃO (INDIVIDUAL) ====================
+function alternarTravarEdicao() {
+    var ano = anoEstatisticaSelecionado || "2024";
+    var travaVar = 'edicaoTravada' + ano;
+    var travaAtual = window[travaVar] || false;
+    travaAtual = !travaAtual;
+    window[travaVar] = travaAtual;
+    
+    var btn = document.getElementById("btnTravarEdicao");
+    var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
+    
+    if (travaAtual) {
+        btn.innerHTML = 'Liberar Edição';
+        btn.classList.add('travado');
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = true;
+            inputs[i].style.backgroundColor = '#f0f0f0';
+            inputs[i].style.cursor = 'not-allowed';
+        }
+        feedback("Campos travados para edição!");
+    } else {
+        btn.innerHTML = 'Travar Edição';
+        btn.classList.remove('travado');
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = false;
+            inputs[i].style.backgroundColor = '';
+            inputs[i].style.cursor = '';
+        }
+        feedback("Campos liberados para edição!");
+    }
+}
+
+// ==================== RESTAURAR ESTADO DE TRAVAMENTO ====================
+function restaurarEstadoTrava(ano) {
+    var travaVar = 'edicaoTravada' + ano;
+    var travaAtual = window[travaVar] || false;
+    var btn = document.getElementById("btnTravarEdicao");
+    var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
+    
+    if (travaAtual) {
+        btn.innerHTML = 'Liberar Edição';
+        btn.classList.add('travado');
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = true;
+            inputs[i].style.backgroundColor = '#f0f0f0';
+            inputs[i].style.cursor = 'not-allowed';
+        }
+    } else {
+        btn.innerHTML = 'Travar Edição';
+        btn.classList.remove('travado');
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = false;
+            inputs[i].style.backgroundColor = '';
+            inputs[i].style.cursor = '';
+        }
+    }
+}
+
+// ==================== ABRIR MODAL INDICADOR ====================
 function abrirModalIndicador(ano, setor) {
     try {
+        var is2026 = (ano === "2026");
         var isMensal = (ano === "2024" || ano === "2026");
         var isAnual = (ano === "2022" || ano === "2023" || ano === "2025");
+        
         var titulo = ano;
         if (setor === "SEATE") {
             titulo = ano + " - SEATE";
@@ -1266,29 +1363,14 @@ function abrirModalIndicador(ano, setor) {
         }
         
         var dadosAno = null;
+        
+        // ============================================================
+        // 2026 - BUSCAR DO LOCALSTORAGE (MENSAL)
+        // ============================================================
         if (ano === "2026") {
-            var dadosMensais = calcularDadosMensais2026();
-            
-            var seateData = {};
-            var nahoraData = {};
-            
-            var atividadesSeate = dadosPreenchidos["2025"]["SEATE"];
-            var atividadesNahora = dadosPreenchidos["2025"]["NAHORA"];
-            
-            for (var ativ in atividadesSeate) {
-                seateData[ativ] = {};
-                for (var j = 0; j < meses.length; j++) {
-                    seateData[ativ][meses[j]] = 0;
-                }
-                seateData[ativ]["Total"] = 0;
-            }
-            for (var ativ in atividadesNahora) {
-                nahoraData[ativ] = {};
-                for (var j = 0; j < meses.length; j++) {
-                    nahoraData[ativ][meses[j]] = 0;
-                }
-                nahoraData[ativ]["Total"] = 0;
-            }
+            var seateTotais = {};
+            var nahoraTotais = {};
+            var todasAtividades = {};
             
             for (var i = 0; i < servidores.length; i++) {
                 var nome = servidores[i];
@@ -1302,85 +1384,222 @@ function abrirModalIndicador(ano, setor) {
                         for (var data in dados) {
                             if (data.startsWith("2026-") && dados[data]?.atividades) {
                                 var partes = data.split("-");
-                                var mesNum = parseInt(partes[1]) - 1;
-                                var mesNome = meses[mesNum];
+                                var mesIndex = parseInt(partes[1]) - 1;
+                                var mesNome = meses[mesIndex];
                                 var atividadesDia = dados[data].atividades;
                                 
                                 for (var ativ in atividadesDia) {
                                     var valor = atividadesDia[ativ] || 0;
+                                    
+                                    if (!todasAtividades[ativ]) {
+                                        todasAtividades[ativ] = {};
+                                        for (var m = 0; m < meses.length; m++) {
+                                            todasAtividades[ativ][meses[m]] = { seate: 0, nahora: 0 };
+                                        }
+                                    }
+                                    
                                     if (lotacao === "SEATE") {
-                                        if (seateData[ativ]) {
-                                            seateData[ativ][mesNome] = (seateData[ativ][mesNome] || 0) + valor;
-                                        }
+                                        todasAtividades[ativ][mesNome].seate += valor;
                                     } else if (lotacao === "NAHORA") {
-                                        if (nahoraData[ativ]) {
-                                            nahoraData[ativ][mesNome] = (nahoraData[ativ][mesNome] || 0) + valor;
-                                        }
+                                        todasAtividades[ativ][mesNome].nahora += valor;
                                     }
                                 }
                             }
                         }
-                    } catch(e) {}
+                    } catch(e) {
+                        console.warn('Erro ao processar registros de', nome, e.message);
+                    }
                 }
             }
             
-            for (var ativ in seateData) {
-                var total = 0;
-                for (var j = 0; j < meses.length; j++) {
-                    total += seateData[ativ][meses[j]] || 0;
-                }
-                seateData[ativ]["Total"] = total;
-            }
+            var mostrarSeate = (setor === null || setor === "SEATE");
+            var mostrarNahora = (setor === null || setor === "NAHORA");
             
-            for (var ativ in nahoraData) {
-                var total = 0;
-                for (var j = 0; j < meses.length; j++) {
-                    total += nahoraData[ativ][meses[j]] || 0;
-                }
-                nahoraData[ativ]["Total"] = total;
-            }
-            
-            dadosAno = {
-                "SEATE": seateData,
-                "NAHORA": nahoraData
-            };
-        } else {
-            dadosAno = dadosPreenchidos[ano];
-        }
-        
-        if (!dadosAno) {
-            container.innerHTML = '<p style="text-align:center; padding:20px; color:#888;">Dados não disponíveis para este ano.</p>';
-            document.getElementById("modalEstatistica").style.display = "block";
-            return;
-        }
-        
-        var mostrarSeate = (setor === null || setor === "SEATE");
-        var mostrarNahora = (setor === null || setor === "NAHORA");
-        
-        if (mostrarSeate) {
-            html += '<div class="titulo-secao">📍 SEATE</div>';
-            html += '<div class="tabela-estatistica-container">';
-            html += '<table class="tabela-estatistica">';
-            html += '<thead><tr>';
-            html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
-            
-            if (isMensal) {
+            // SEÇÃO SEATE
+            if (mostrarSeate) {
+                html += '<div class="titulo-secao">SEATE</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
                 html += '<th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>';
                 html += '<th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>';
                 html += '<th style="background:var(--destaque); color:var(--azul-marinho);">TOTAL</th>';
-            } else {
-                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">Total Anual</th>';
+                html += '</tr></thead><tbody>';
+                
+                var seateItems = [];
+                for (var ativ in todasAtividades) {
+                    var totalAtiv = 0;
+                    var valoresMensais = [];
+                    for (var m = 0; m < meses.length; m++) {
+                        var mes = meses[m];
+                        var valor = todasAtividades[ativ][mes].seate || 0;
+                        valoresMensais.push(valor);
+                        totalAtiv += valor;
+                    }
+                    if (totalAtiv > 0) {
+                        seateItems.push({ nome: ativ, valores: valoresMensais, total: totalAtiv });
+                        totalGeralSeate += totalAtiv;
+                    }
+                }
+                seateItems.sort(function(a, b) { return b.total - a.total; });
+                
+                if (seateItems.length === 0) {
+                    html += '<tr><td colspan="14" style="text-align:center; padding:20px; color:#888;">Nenhum registro encontrado para SEATE em 2026</td></tr>';
+                } else {
+                    for (var i = 0; i < seateItems.length; i++) {
+                        var item = seateItems[i];
+                        html += '<tr>';
+                        html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + item.nome + '</td>';
+                        for (var m = 0; m < item.valores.length; m++) {
+                            html += '<td><input type="number" class="input-mes-estatistica" data-atividade="' + item.nome + '" data-mes="' + meses[m] + '" value="' + item.valores[m] + '" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>';
+                        }
+                        html += '<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">' + item.total + '</td>';
+                        html += '</tr>';
+                    }
+                }
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL SEATE</td>';
+                var totaisMensaisSeate = [];
+                for (var m = 0; m < meses.length; m++) {
+                    totaisMensaisSeate[m] = 0;
+                }
+                for (var i = 0; i < seateItems.length; i++) {
+                    for (var m = 0; m < meses.length; m++) {
+                        totaisMensaisSeate[m] += seateItems[i].valores[m] || 0;
+                    }
+                }
+                for (var m = 0; m < meses.length; m++) {
+                    html += '<td style="text-align:center; background:var(--cinza-suave);">' + totaisMensaisSeate[m] + '</td>';
+                }
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralSeate + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
             }
-            html += '</tr></thead><tbody>';
             
-            var seateData = dadosAno["SEATE"];
-            for (var ativ in seateData) {
-                var totalAtiv = 0;
+            // SEÇÃO NAHORA
+            if (mostrarNahora) {
+                html += '<div class="titulo-secao">NAHORA</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
+                html += '<th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>';
+                html += '<th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>';
+                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">TOTAL</th>';
+                html += '</tr></thead><tbody>';
                 
-                html += '<tr>';
-                html += `<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">${ativ}</td>`;
+                var nahoraItems = [];
+                for (var ativ in todasAtividades) {
+                    var totalAtiv = 0;
+                    var valoresMensais = [];
+                    for (var m = 0; m < meses.length; m++) {
+                        var mes = meses[m];
+                        var valor = todasAtividades[ativ][mes].nahora || 0;
+                        valoresMensais.push(valor);
+                        totalAtiv += valor;
+                    }
+                    if (totalAtiv > 0) {
+                        nahoraItems.push({ nome: ativ, valores: valoresMensais, total: totalAtiv });
+                        totalGeralNahora += totalAtiv;
+                    }
+                }
+                nahoraItems.sort(function(a, b) { return b.total - a.total; });
                 
-                if (isMensal) {
+                if (nahoraItems.length === 0) {
+                    html += '<tr><td colspan="14" style="text-align:center; padding:20px; color:#888;">Nenhum registro encontrado para NAHORA em 2026</td></tr>';
+                } else {
+                    for (var i = 0; i < nahoraItems.length; i++) {
+                        var item = nahoraItems[i];
+                        html += '<tr>';
+                        html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + item.nome + '</td>';
+                        for (var m = 0; m < item.valores.length; m++) {
+                            html += '<td><input type="number" class="input-mes-estatistica" data-atividade="' + item.nome + '" data-mes="' + meses[m] + '" value="' + item.valores[m] + '" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>';
+                        }
+                        html += '<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">' + item.total + '</td>';
+                        html += '</tr>';
+                    }
+                }
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL NAHORA</td>';
+                var totaisMensaisNahora = [];
+                for (var m = 0; m < meses.length; m++) {
+                    totaisMensaisNahora[m] = 0;
+                }
+                for (var i = 0; i < nahoraItems.length; i++) {
+                    for (var m = 0; m < meses.length; m++) {
+                        totaisMensaisNahora[m] += nahoraItems[i].valores[m] || 0;
+                    }
+                }
+                for (var m = 0; m < meses.length; m++) {
+                    html += '<td style="text-align:center; background:var(--cinza-suave);">' + totaisMensaisNahora[m] + '</td>';
+                }
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralNahora + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
+            }
+            
+            if (setor === null) {
+                html += '<div style="margin-top:16px; padding:12px; background:var(--destaque); border-radius:12px; text-align:center; font-weight:700; color:var(--azul-marinho);">';
+                html += 'TOTAL GERAL 2026 (SEATE + NAHORA): ' + (totalGeralSeate + totalGeralNahora).toLocaleString();
+                html += '</div>';
+                html += '<div style="margin-top:8px; text-align:right; font-size:0.75rem; color:#888;">Dados herdados automaticamente dos registros dos servidores.</div>';
+            }
+            
+            html += '<div style="margin-top:8px; text-align:right; font-size:0.8rem; color:#888;">';
+            html += 'Os totais são calculados automaticamente ao salvar.';
+            html += '</div>';
+            
+            container.innerHTML = html;
+            
+            var inputs = document.querySelectorAll('.input-mes-estatistica');
+            for (var i = 0; i < inputs.length; i++) {
+                inputs[i].addEventListener('input', function() {
+                    recalcularTotalLinha(this);
+                });
+            }
+            
+            document.getElementById("modalEstatistica").style.display = "block";
+            anoEstatisticaSelecionado = ano;
+            restaurarEstadoTrava(ano);
+            return;
+        }
+        // ============================================================
+        // FIM 2026
+        // ============================================================
+        
+        // ============================================================
+        // 2022 a 2025: DADOS FIXOS
+        // ============================================================
+        if (ano === "2024") {
+            dadosAno = dadosPreenchidos[ano];
+            if (!dadosAno) {
+                container.innerHTML = '<p style="text-align:center; padding:20px; color:#888;">Dados não disponíveis para este ano.</p>';
+                document.getElementById("modalEstatistica").style.display = "block";
+                return;
+            }
+            
+            var mostrarSeate = (setor === null || setor === "SEATE");
+            var mostrarNahora = (setor === null || setor === "NAHORA");
+            
+            if (mostrarSeate) {
+                html += '<div class="titulo-secao">SEATE</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
+                html += '<th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>';
+                html += '<th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>';
+                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">TOTAL</th>';
+                html += '</tr></thead><tbody>';
+                
+                var seateData = dadosAno["SEATE"];
+                for (var ativ in seateData) {
+                    var totalAtiv = 0;
+                    html += '<tr>';
+                    html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + ativ + '</td>';
                     for (var j = 0; j < meses.length; j++) {
                         var valorMes = 0;
                         if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ][meses[j]] !== undefined) {
@@ -1389,26 +1608,15 @@ function abrirModalIndicador(ano, setor) {
                             valorMes = seateData[ativ][meses[j]];
                         }
                         totalAtiv += valorMes;
-                        html += `<td><input type="number" class="input-mes-estatistica" data-atividade="${ativ}" data-mes="${meses[j]}" value="${valorMes}" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>`;
+                        html += '<td><input type="number" class="input-mes-estatistica" data-atividade="' + ativ + '" data-mes="' + meses[j] + '" value="' + valorMes + '" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>';
                     }
-                    html += `<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">${totalAtiv}</td>`;
-                } else {
-                    var valorAnual = 0;
-                    if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ]["Total"] !== undefined) {
-                        valorAnual = dadosLocais[ano][ativ]["Total"];
-                    } else if (typeof seateData[ativ] === 'number') {
-                        valorAnual = seateData[ativ];
-                    }
-                    totalAtiv = valorAnual;
-                    html += `<td><input type="number" class="input-total-anual" data-atividade="${ativ}" value="${valorAnual}" min="0" style="width:80px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem; font-weight:600;"></td>`;
+                    totalGeralSeate += totalAtiv;
+                    html += '<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">' + totalAtiv + '</td>';
+                    html += '</tr>';
                 }
-                totalGeralSeate += totalAtiv;
-                html += '</tr>';
-            }
-            
-            html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
-            html += `<td style="text-align:left; color:var(--azul-marinho);">TOTAL SEATE</td>`;
-            if (isMensal) {
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL SEATE</td>';
                 var totaisMensaisSeate = {};
                 for (var j = 0; j < meses.length; j++) {
                     totaisMensaisSeate[meses[j]] = 0;
@@ -1424,40 +1632,29 @@ function abrirModalIndicador(ano, setor) {
                     }
                 }
                 for (var j = 0; j < meses.length; j++) {
-                    html += `<td style="text-align:center; background:var(--cinza-suave);">${totaisMensaisSeate[meses[j]]}</td>`;
+                    html += '<td style="text-align:center; background:var(--cinza-suave);">' + totaisMensaisSeate[meses[j]] + '</td>';
                 }
-                html += `<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">${totalGeralSeate}</td>`;
-            } else {
-                html += `<td colspan="1" style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">${totalGeralSeate}</td>`;
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralSeate + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
             }
-            html += '</tr>';
-            html += '</tbody></table></div>';
-        }
-        
-        if (mostrarNahora) {
-            html += '<div class="titulo-secao">📍 NAHORA</div>';
-            html += '<div class="tabela-estatistica-container">';
-            html += '<table class="tabela-estatistica">';
-            html += '<thead><tr>';
-            html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
             
-            if (isMensal) {
+            if (mostrarNahora) {
+                html += '<div class="titulo-secao">NAHORA</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
                 html += '<th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>';
                 html += '<th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>';
                 html += '<th style="background:var(--destaque); color:var(--azul-marinho);">TOTAL</th>';
-            } else {
-                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">Total Anual</th>';
-            }
-            html += '</tr></thead><tbody>';
-            
-            var nahoraData = dadosAno["NAHORA"];
-            for (var ativ in nahoraData) {
-                var totalAtiv = 0;
+                html += '</tr></thead><tbody>';
                 
-                html += '<tr>';
-                html += `<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">${ativ}</td>`;
-                
-                if (isMensal) {
+                var nahoraData = dadosAno["NAHORA"];
+                for (var ativ in nahoraData) {
+                    var totalAtiv = 0;
+                    html += '<tr>';
+                    html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + ativ + '</td>';
                     for (var j = 0; j < meses.length; j++) {
                         var valorMes = 0;
                         if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ][meses[j]] !== undefined) {
@@ -1466,26 +1663,15 @@ function abrirModalIndicador(ano, setor) {
                             valorMes = nahoraData[ativ][meses[j]];
                         }
                         totalAtiv += valorMes;
-                        html += `<td><input type="number" class="input-mes-estatistica" data-atividade="${ativ}" data-mes="${meses[j]}" value="${valorMes}" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>`;
+                        html += '<td><input type="number" class="input-mes-estatistica" data-atividade="' + ativ + '" data-mes="' + meses[j] + '" value="' + valorMes + '" min="0" style="width:55px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem;"></td>';
                     }
-                    html += `<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">${totalAtiv}</td>`;
-                } else {
-                    var valorAnual = 0;
-                    if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ]["Total"] !== undefined) {
-                        valorAnual = dadosLocais[ano][ativ]["Total"];
-                    } else if (typeof nahoraData[ativ] === 'number') {
-                        valorAnual = nahoraData[ativ];
-                    }
-                    totalAtiv = valorAnual;
-                    html += `<td><input type="number" class="input-total-anual" data-atividade="${ativ}" value="${valorAnual}" min="0" style="width:80px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem; font-weight:600;"></td>`;
+                    totalGeralNahora += totalAtiv;
+                    html += '<td style="text-align:center; font-weight:700; color:var(--azul-institucional); background:var(--cinza-suave);">' + totalAtiv + '</td>';
+                    html += '</tr>';
                 }
-                totalGeralNahora += totalAtiv;
-                html += '</tr>';
-            }
-            
-            html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
-            html += `<td style="text-align:left; color:var(--azul-marinho);">TOTAL NAHORA</td>`;
-            if (isMensal) {
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL NAHORA</td>';
                 var totaisMensaisNahora = {};
                 for (var j = 0; j < meses.length; j++) {
                     totaisMensaisNahora[meses[j]] = 0;
@@ -1501,68 +1687,400 @@ function abrirModalIndicador(ano, setor) {
                     }
                 }
                 for (var j = 0; j < meses.length; j++) {
-                    html += `<td style="text-align:center; background:var(--cinza-suave);">${totaisMensaisNahora[meses[j]]}</td>`;
+                    html += '<td style="text-align:center; background:var(--cinza-suave);">' + totaisMensaisNahora[meses[j]] + '</td>';
                 }
-                html += `<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">${totalGeralNahora}</td>`;
-            } else {
-                html += `<td colspan="1" style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">${totalGeralNahora}</td>`;
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralNahora + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
             }
-            html += '</tr>';
-            html += '</tbody></table></div>';
-        }
-        
-        if (setor === null) {
-            html += '<div style="margin-top:16px; padding:12px; background:var(--destaque); border-radius:12px; text-align:center; font-weight:700; color:var(--azul-marinho);">';
-            html += 'TOTAL GERAL ' + ano + ' (SEATE + NAHORA): ' + (totalGeralSeate + totalGeralNahora).toLocaleString();
-            html += '</div>';
-        }
-        
-        if (isMensal) {
+            
+            if (setor === null) {
+                html += '<div style="margin-top:16px; padding:12px; background:var(--destaque); border-radius:12px; text-align:center; font-weight:700; color:var(--azul-marinho);">';
+                html += 'TOTAL GERAL 2024 (SEATE + NAHORA): ' + (totalGeralSeate + totalGeralNahora).toLocaleString();
+                html += '</div>';
+            }
+            
             html += '<div style="margin-top:8px; text-align:right; font-size:0.8rem; color:#888;">';
-            html += '💡 Os totais são calculados automaticamente ao salvar.';
+            html += 'Os totais são calculados automaticamente ao salvar.';
             html += '</div>';
-        } else {
-            html += '<div style="margin-top:8px; text-align:right; font-size:0.8rem; color:#888;">';
-            html += '💡 Informe o total anual para cada atividade.';
-            html += '</div>';
-        }
-        
-        container.innerHTML = html;
-        
-        if (edicaoTravada) {
-            var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
-            for (var i = 0; i < inputs.length; i++) {
-                inputs[i].disabled = true;
-            }
-            var btn = document.getElementById("btnTravarEdicao");
-            if (btn) {
-                btn.innerHTML = '🔓 Liberar Edição';
-                btn.classList.add('travado');
-            }
-        } else {
-            var btn = document.getElementById("btnTravarEdicao");
-            if (btn) {
-                btn.innerHTML = '🔒 Travar Edição';
-                btn.classList.remove('travado');
-            }
-        }
-        
-        if (isMensal) {
+            
+            container.innerHTML = html;
+            
             var inputs = document.querySelectorAll('.input-mes-estatistica');
             for (var i = 0; i < inputs.length; i++) {
                 inputs[i].addEventListener('input', function() {
                     recalcularTotalLinha(this);
                 });
             }
+            
+        } else {
+            // 2022, 2023, 2025: Dados anuais
+            dadosAno = dadosPreenchidos[ano];
+            if (!dadosAno) {
+                container.innerHTML = '<p style="text-align:center; padding:20px; color:#888;">Dados não disponíveis para este ano.</p>';
+                document.getElementById("modalEstatistica").style.display = "block";
+                return;
+            }
+            
+            var mostrarSeate = (setor === null || setor === "SEATE");
+            var mostrarNahora = (setor === null || setor === "NAHORA");
+            
+            if (mostrarSeate) {
+                html += '<div class="titulo-secao">SEATE</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
+                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">Total Anual</th>';
+                html += '</tr></thead><tbody>';
+                
+                var seateData = dadosAno["SEATE"];
+                for (var ativ in seateData) {
+                    var valorAnual = 0;
+                    if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ]["Total"] !== undefined) {
+                        valorAnual = dadosLocais[ano][ativ]["Total"];
+                    } else if (typeof seateData[ativ] === 'number') {
+                        valorAnual = seateData[ativ];
+                    }
+                    totalGeralSeate += valorAnual;
+                    html += '<tr>';
+                    html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + ativ + '</td>';
+                    html += '<td><input type="number" class="input-total-anual" data-atividade="' + ativ + '" value="' + valorAnual + '" min="0" style="width:80px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem; font-weight:600;"></td>';
+                    html += '</tr>';
+                }
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL SEATE</td>';
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralSeate + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
+            }
+            
+            if (mostrarNahora) {
+                html += '<div class="titulo-secao">NAHORA</div>';
+                html += '<div class="tabela-estatistica-container">';
+                html += '<table class="tabela-estatistica">';
+                html += '<thead><tr>';
+                html += '<th style="text-align:left; min-width:180px;">Atividade</th>';
+                html += '<th style="background:var(--destaque); color:var(--azul-marinho);">Total Anual</th>';
+                html += '</tr></thead><tbody>';
+                
+                var nahoraData = dadosAno["NAHORA"];
+                for (var ativ in nahoraData) {
+                    var valorAnual = 0;
+                    if (dadosLocais[ano] && dadosLocais[ano][ativ] && dadosLocais[ano][ativ]["Total"] !== undefined) {
+                        valorAnual = dadosLocais[ano][ativ]["Total"];
+                    } else if (typeof nahoraData[ativ] === 'number') {
+                        valorAnual = nahoraData[ativ];
+                    }
+                    totalGeralNahora += valorAnual;
+                    html += '<tr>';
+                    html += '<td style="text-align:left; font-weight:500; color:var(--azul-marinho);">' + ativ + '</td>';
+                    html += '<td><input type="number" class="input-total-anual" data-atividade="' + ativ + '" value="' + valorAnual + '" min="0" style="width:80px; padding:4px 2px; text-align:center; border:1px solid var(--cinza-borda); border-radius:6px; font-size:0.75rem; font-weight:600;"></td>';
+                    html += '</tr>';
+                }
+                
+                html += '<tr style="font-weight:700; background:var(--cinza-suave);">';
+                html += '<td style="text-align:left; color:var(--azul-marinho);">TOTAL NAHORA</td>';
+                html += '<td style="text-align:center; background:var(--destaque); color:var(--azul-marinho);">' + totalGeralNahora + '</td>';
+                html += '</tr>';
+                html += '</tbody></table></div>';
+            }
+            
+            if (setor === null) {
+                html += '<div style="margin-top:16px; padding:12px; background:var(--destaque); border-radius:12px; text-align:center; font-weight:700; color:var(--azul-marinho);">';
+                html += 'TOTAL GERAL ' + ano + ' (SEATE + NAHORA): ' + (totalGeralSeate + totalGeralNahora).toLocaleString();
+                html += '</div>';
+            }
+            
+            html += '<div style="margin-top:8px; text-align:right; font-size:0.8rem; color:#888;">';
+            html += 'Informe o total anual para cada atividade.';
+            html += '</div>';
+            
+            container.innerHTML = html;
         }
         
         document.getElementById("modalEstatistica").style.display = "block";
         anoEstatisticaSelecionado = ano;
+        restaurarEstadoTrava(ano);
         
     } catch(e) {
         console.warn('Erro ao abrir modal indicador:', e.message);
         feedback("Erro ao abrir modal!");
     }
+}
+
+// ==================== FUNÇÃO: GERAR RELATÓRIO POR ATIVIDADE ====================
+function gerarRelatorioAtividade() {
+    try {
+        var ano = anoEstatisticaSelecionado || "2024";
+        var is2026 = (ano === "2026");
+        var isMensal = (ano === "2024" || ano === "2026");
+        var meses = ["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+        
+        // Buscar dados do ano
+        var dadosAtividades = {};
+        var totalGeralSeate = 0;
+        var totalGeralNahora = 0;
+        var atividadesLista = [];
+        
+        if (is2026) {
+            // Buscar dados do localStorage para 2026
+            var seateTotais = {};
+            var nahoraTotais = {};
+            var todasAtividades = {};
+            
+            for (var i = 0; i < servidores.length; i++) {
+                var nome = servidores[i];
+                var lotacao = getLotacaoServidorPorNome(nome);
+                var chave = "seate_v5_" + nome;
+                var registros = localStorage.getItem(chave);
+                
+                if (registros) {
+                    try {
+                        var dados = JSON.parse(registros);
+                        for (var data in dados) {
+                            if (data.startsWith("2026-") && dados[data]?.atividades) {
+                                var partes = data.split("-");
+                                var mesIndex = parseInt(partes[1]) - 1;
+                                var mesNome = meses[mesIndex];
+                                var atividadesDia = dados[data].atividades;
+                                
+                                for (var ativ in atividadesDia) {
+                                    var valor = atividadesDia[ativ] || 0;
+                                    
+                                    if (!todasAtividades[ativ]) {
+                                        todasAtividades[ativ] = {};
+                                        for (var m = 0; m < meses.length; m++) {
+                                            todasAtividades[ativ][meses[m]] = { seate: 0, nahora: 0 };
+                                        }
+                                    }
+                                    
+                                    if (lotacao === "SEATE") {
+                                        todasAtividades[ativ][mesNome].seate += valor;
+                                    } else if (lotacao === "NAHORA") {
+                                        todasAtividades[ativ][mesNome].nahora += valor;
+                                    }
+                                }
+                            }
+                        }
+                    } catch(e) {}
+                }
+            }
+            
+            for (var ativ in todasAtividades) {
+                var valoresSeate = [];
+                var valoresNahora = [];
+                var totalSeate = 0;
+                var totalNahora = 0;
+                for (var m = 0; m < meses.length; m++) {
+                    var mes = meses[m];
+                    var vSeate = todasAtividades[ativ][mes].seate || 0;
+                    var vNahora = todasAtividades[ativ][mes].nahora || 0;
+                    valoresSeate.push(vSeate);
+                    valoresNahora.push(vNahora);
+                    totalSeate += vSeate;
+                    totalNahora += vNahora;
+                }
+                if (totalSeate > 0 || totalNahora > 0) {
+                    dadosAtividades[ativ] = { seate: valoresSeate, nahora: valoresNahora, totalSeate: totalSeate, totalNahora: totalNahora };
+                    totalGeralSeate += totalSeate;
+                    totalGeralNahora += totalNahora;
+                    atividadesLista.push(ativ);
+                }
+            }
+            atividadesLista.sort();
+            
+        } else {
+            // 2022-2025: Dados fixos
+            var dadosAno = dadosPreenchidos[ano];
+            if (!dadosAno) {
+                feedback("Dados não disponíveis para este ano.");
+                return;
+            }
+            
+            var seateData = dadosAno["SEATE"] || {};
+            var nahoraData = dadosAno["NAHORA"] || {};
+            
+            for (var ativ in seateData) {
+                var valor = seateData[ativ];
+                var valores = [];
+                var total = 0;
+                if (Array.isArray(valor)) {
+                    for (var m = 0; m < meses.length; m++) {
+                        var v = valor[m] || 0;
+                        valores.push(v);
+                        total += v;
+                    }
+                } else {
+                    // Dados anuais - distribuir igualmente ou mostrar apenas no primeiro mês
+                    for (var m = 0; m < meses.length; m++) {
+                        if (m === 0) {
+                            valores.push(valor);
+                        } else {
+                            valores.push(0);
+                        }
+                    }
+                    total = valor;
+                }
+                dadosAtividades[ativ] = { seate: valores, nahora: [], totalSeate: total, totalNahora: 0 };
+                totalGeralSeate += total;
+                if (!atividadesLista.includes(ativ)) atividadesLista.push(ativ);
+            }
+            
+            for (var ativ in nahoraData) {
+                var valor = nahoraData[ativ];
+                var valores = [];
+                var total = 0;
+                if (Array.isArray(valor)) {
+                    for (var m = 0; m < meses.length; m++) {
+                        var v = valor[m] || 0;
+                        valores.push(v);
+                        total += v;
+                    }
+                } else {
+                    for (var m = 0; m < meses.length; m++) {
+                        if (m === 0) {
+                            valores.push(valor);
+                        } else {
+                            valores.push(0);
+                        }
+                    }
+                    total = valor;
+                }
+                if (dadosAtividades[ativ]) {
+                    dadosAtividades[ativ].nahora = valores;
+                    dadosAtividades[ativ].totalNahora = total;
+                } else {
+                    dadosAtividades[ativ] = { seate: [], nahora: valores, totalSeate: 0, totalNahora: total };
+                }
+                totalGeralNahora += total;
+                if (!atividadesLista.includes(ativ)) atividadesLista.push(ativ);
+            }
+            atividadesLista.sort();
+        }
+        
+        if (atividadesLista.length === 0) {
+            feedback("Nenhuma atividade encontrada para este ano.");
+            return;
+        }
+        
+        // Gerar HTML do relatório
+        var html = '<div style="padding: 15px; background: white; font-family: Arial, sans-serif; max-width: 100%;">';
+        html += '<h2 style="color: #0F2D52; text-align: center; border-bottom: 2px solid #FFB347; padding-bottom: 10px; margin-bottom: 20px;">Relatório por Atividade - ' + ano + '</h2>';
+        
+        for (var a = 0; a < atividadesLista.length; a++) {
+            var ativ = atividadesLista[a];
+            var dados = dadosAtividades[ativ];
+            var seateVals = dados.seate || [];
+            var nahoraVals = dados.nahora || [];
+            var totalSeate = dados.totalSeate || 0;
+            var totalNahora = dados.totalNahora || 0;
+            var totalGeral = totalSeate + totalNahora;
+            
+            // Ajustar tamanhos dos arrays
+            while (seateVals.length < meses.length) seateVals.push(0);
+            while (nahoraVals.length < meses.length) nahoraVals.push(0);
+            
+            html += '<div style="margin-bottom: 25px; border: 1px solid #D1D5DB; border-radius: 8px; padding: 12px 16px; background: #F9FAFB;">';
+            html += '<h3 style="color: #0F2D52; border-left: 4px solid #FFB347; padding-left: 10px; margin-bottom: 10px;">' + ativ + '</h3>';
+            
+            if (isMensal) {
+                html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">';
+                html += '<thead><tr style="background: #1F4E79; color: white;">';
+                html += '<th style="padding: 6px 10px; text-align: center;">Mês</th>';
+                html += '<th style="padding: 6px 10px; text-align: center;">SEATE</th>';
+                html += '<th style="padding: 6px 10px; text-align: center;">NAHORA</th>';
+                html += '<th style="padding: 6px 10px; text-align: center; background: #FFB347; color: #0F2D52;">TOTAL</th>';
+                html += '</tr></thead><tbody>';
+                
+                var acumulado = 0;
+                for (var m = 0; m < meses.length; m++) {
+                    var vSeate = seateVals[m] || 0;
+                    var vNahora = nahoraVals[m] || 0;
+                    var vTotal = vSeate + vNahora;
+                    acumulado += vTotal;
+                    html += '<tr>';
+                    html += '<td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;"><strong>' + meses[m] + '</strong></td>';
+                    html += '<td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">' + vSeate.toLocaleString() + '</td>';
+                    html += '<td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">' + vNahora.toLocaleString() + '</td>';
+                    html += '<td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">' + vTotal.toLocaleString() + '</td>';
+                    html += '</tr>';
+                }
+                
+                html += '<tr style="font-weight: 700; background: #FFB347; color: #0F2D52;">';
+                html += '<td style="padding: 6px 10px; text-align: center;">TOTAL</td>';
+                html += '<td style="padding: 6px 10px; text-align: center;">' + totalSeate.toLocaleString() + '</td>';
+                html += '<td style="padding: 6px 10px; text-align: center;">' + totalNahora.toLocaleString() + '</td>';
+                html += '<td style="padding: 6px 10px; text-align: center;">' + totalGeral.toLocaleString() + '</td>';
+                html += '</tr>';
+                html += '</tbody></table>';
+                html += '<div style="margin-top: 6px; font-size: 0.75rem; color: #888; text-align: right;">Acumulado: ' + acumulado.toLocaleString() + '</div>';
+            } else {
+                // Anual - mostrar apenas os valores totais
+                html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">';
+                html += '<thead><tr style="background: #1F4E79; color: white;">';
+                html += '<th style="padding: 6px 10px; text-align: center;">Setor</th>';
+                html += '<th style="padding: 6px 10px; text-align: center; background: #FFB347; color: #0F2D52;">Total</th>';
+                html += '</tr></thead><tbody>';
+                html += '<tr><td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">SEATE</td><td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">' + totalSeate.toLocaleString() + '</td></tr>';
+                html += '<tr><td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">NAHORA</td><td style="padding: 4px 8px; text-align: center; border-bottom: 1px solid #D1D5DB;">' + totalNahora.toLocaleString() + '</td></tr>';
+                html += '<tr style="font-weight: 700; background: #FFB347; color: #0F2D52;"><td style="padding: 6px 10px; text-align: center;">TOTAL GERAL</td><td style="padding: 6px 10px; text-align: center;">' + totalGeral.toLocaleString() + '</td></tr>';
+                html += '</tbody></table>';
+            }
+            html += '</div>';
+        }
+        
+        // Resumo Geral
+        html += '<div style="margin-top: 15px; padding: 12px 16px; background: #0F2D52; color: white; border-radius: 8px;">';
+        html += '<h4 style="color: #FFB347; margin-bottom: 8px;">Resumo Geral - ' + ano + '</h4>';
+        html += '<p style="margin: 4px 0;">Total de atividades analisadas: <strong style="color: #FFB347;">' + atividadesLista.length + '</strong></p>';
+        html += '<p style="margin: 4px 0;">Total SEATE: <strong style="color: #FFB347;">' + totalGeralSeate.toLocaleString() + '</strong></p>';
+        html += '<p style="margin: 4px 0;">Total NAHORA: <strong style="color: #FFB347;">' + totalGeralNahora.toLocaleString() + '</strong></p>';
+        html += '<p style="margin: 4px 0;">Total Geral: <strong style="color: #FFB347;">' + (totalGeralSeate + totalGeralNahora).toLocaleString() + '</strong></p>';
+        html += '</div>';
+        html += '<div style="text-align: center; margin-top: 15px; font-size: 0.7rem; color: #888;">SEATE - Sistema de Gestão de Atividades | Justiça Federal - SJDF</div>';
+        html += '</div>';
+        
+        // Abrir em nova janela para impressão
+        var win = window.open('', '_blank', 'width=900,height=700,scrollbars=yes');
+        win.document.write('<html><head><title>Relatório por Atividade - ' + ano + '</title>');
+        win.document.write('<style>body{font-family:Arial,sans-serif;padding:20px;max-width:1100px;margin:0 auto;}table{width:100%;border-collapse:collapse;}th,td{padding:6px 10px;text-align:center;border-bottom:1px solid #D1D5DB;}</style>');
+        win.document.write('</head><body>');
+        win.document.write(html);
+        win.document.write('</body></html>');
+        win.document.close();
+        win.print();
+        
+        feedback("Relatório gerado com sucesso!");
+        
+    } catch(e) {
+        console.warn('Erro ao gerar relatório:', e.message);
+        feedback("Erro ao gerar relatório!");
+    }
+}
+
+// ==================== FUNÇÃO AUXILIAR ====================
+function getLotacaoServidorPorNome(nome) {
+    var idx = servidores.indexOf(nome);
+    if (idx !== -1) {
+        return lotacoes[idx] || "SEATE";
+    }
+    return "SEATE";
+}
+
+function fecharModalEstatistica() {
+    document.getElementById("modalEstatistica").style.display = "none";
+}
+
+function abrirModalEstatistica(ano) {
+    anoEstatisticaSelecionado = ano;
+    abrirModalIndicador(ano, null);
+}
+
+function abrirModalEstatistica2026() {
+    anoEstatisticaSelecionado = "2026";
+    abrirModalIndicador("2026", null);
 }
 
 function salvarDadosEstatisticaModal() {
@@ -1653,180 +2171,73 @@ function salvarDadosEstatisticaModal() {
     }
 }
 
-// ==================== FUNÇÃO PARA ALTERNAR TRAVAR EDIÇÃO ====================
-function alternarTravarEdicao() {
-    edicaoTravada = !edicaoTravada;
-    var btn = document.getElementById("btnTravarEdicao");
-    var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
-    
-    if (edicaoTravada) {
-        btn.innerHTML = '🔓 Liberar Edição';
-        btn.classList.add('travado');
-        for (var i = 0; i < inputs.length; i++) {
-            inputs[i].disabled = true;
-        }
-        feedback("Campos travados para edição!");
-    } else {
-        btn.innerHTML = '🔒 Travar Edição';
-        btn.classList.remove('travado');
-        for (var i = 0; i < inputs.length; i++) {
-            inputs[i].disabled = false;
-        }
-        feedback("Campos liberados para edição!");
-    }
-}
-
-// ==================== FUNÇÃO PARA ABRIR MODAL ESTATÍSTICA (BOTÕES) ====================
-function abrirModalEstatistica(ano) {
-    anoEstatisticaSelecionado = ano;
-    abrirModalIndicador(ano, null);
-}
-
-function abrirModalEstatistica2026() {
-    anoEstatisticaSelecionado = "2026";
-    abrirModalIndicador("2026", null);
-}
-
-// ==================== FUNÇÃO AUXILIAR ====================
-function getLotacaoServidorPorNome(nome) {
-    var idx = servidores.indexOf(nome);
-    if (idx !== -1) {
-        return lotacoes[idx] || "SEATE";
-    }
-    return "SEATE";
-}
-
-function fecharModalEstatistica() {
-    document.getElementById("modalEstatistica").style.display = "none";
-}
-
-// ============================================================
-// GRÁFICO DE EVOLUÇÃO ANUAL - UMA ÚNICA BARRA POR ANO
-// ============================================================
-function criarGraficoEvolucao() {
-    var ctx = document.getElementById('graficoEvolucaoAnual').getContext('2d');
-    var anos = ['2022', '2023', '2024', '2025', '2026'];
-    var valoresTotais = [];
-    
-    for (var i = 0; i < anos.length; i++) {
-        var ano = anos[i];
-        if (ano === "2026") {
-            var total2026 = calcularTotal2026();
-            valoresTotais.push(total2026);
-        } else {
-            var dadosAno = dadosFixos[ano];
-            if (dadosAno) {
-                valoresTotais.push(dadosAno.totalGeral);
-            } else {
-                valoresTotais.push(0);
-            }
-        }
-    }
-    
-    var cores = ['#0F2D52', '#1A3D6B', '#264D84', '#315E9C', '#3D6EB5'];
-    
-    if (window.chartEvolucao) {
-        window.chartEvolucao.destroy();
-        window.chartEvolucao = null;
-    }
-    
-    window.chartEvolucao = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: anos,
-            datasets: [{
-                label: 'TOTAL GERAL (SEATE + NAHORA)',
-                data: valoresTotais,
-                backgroundColor: cores,
-                borderColor: cores.map(c => c),
-                borderWidth: 2,
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { 
-                    display: true,
-                    position: 'top',
-                    labels: { 
-                        boxWidth: 14, 
-                        padding: 12, 
-                        font: { size: 11, weight: 'bold' },
-                        color: '#0F2D52'
-                    }
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return 'Total: ' + context.parsed.y.toLocaleString();
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) { return value.toLocaleString(); },
-                        font: { size: 10 }
-                    }
-                },
-                x: {
-                    ticks: { font: { size: 11, weight: 'bold' } }
-                }
-            },
-            onClick: function(event, elements) {
-                if (elements.length > 0) {
-                    var index = elements[0].index;
-                    var anos = ['2022', '2023', '2024', '2025', '2026'];
-                    var ano = anos[index];
-                    abrirModalIndicador(ano, null);
-                }
-            }
-        },
-        plugins: [{
-            afterDraw: function(chart) {
-                var ctx = chart.ctx;
-                chart.data.datasets.forEach(function(dataset, datasetIndex) {
-                    var meta = chart.getDatasetMeta(datasetIndex);
-                    meta.data.forEach(function(bar, index) {
-                        var data = dataset.data[index];
-                        if (data > 0) {
-                            ctx.fillStyle = '#0F2D52';
-                            ctx.font = 'bold 12px Arial';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'bottom';
-                            var x = bar.x;
-                            var y = bar.y - 6;
-                            ctx.fillText(data.toLocaleString(), x, y);
-                        }
-                    });
-                });
-            }
-        }]
-    });
-}
-
-// ==================== FUNÇÃO PARA ABRIR GRÁFICO EVOLUÇÃO ANUAL ====================
-function abrirModalGraficoEvolucao() {
+// ==================== FUNÇÃO PARA RECALCULAR TOTAL DA LINHA ====================
+function recalcularTotalLinha(input) {
     try {
-        document.getElementById("modalGraficoEvolucao").style.display = "block";
-        setTimeout(function() {
-            criarGraficoEvolucao();
-        }, 300);
+        var atividade = input.getAttribute('data-atividade');
+        var ano = anoEstatisticaSelecionado || "2024";
+        var dadosAtiv = getDadosAtividadeAno(ano, atividade);
+        var meses = ["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+        
+        var inputs = document.querySelectorAll('.input-mes-estatistica');
+        var total = 0;
+        for (var i = 0; i < inputs.length; i++) {
+            var inp = inputs[i];
+            if (inp.getAttribute('data-atividade') === atividade) {
+                var mes = inp.getAttribute('data-mes');
+                var valor = parseInt(inp.value) || 0;
+                dadosAtiv[mes] = valor;
+                total += valor;
+            }
+        }
+        
+        dadosAtiv["Total"] = total;
+        
+        var rows = document.querySelectorAll('#listaAtividadesEstatistica tbody tr');
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var nomeAtiv = row.querySelector('td:first-child')?.innerText;
+            if (nomeAtiv === atividade) {
+                var totalCell = row.querySelector('td:last-child');
+                if (totalCell) {
+                    totalCell.innerText = total;
+                }
+                break;
+            }
+        }
+        return total;
     } catch(e) {
-        console.warn('Erro ao abrir gráfico evolução:', e.message);
-        feedback("Erro ao abrir gráfico!");
+        console.warn('Erro ao recalcular total:', e.message);
+        return 0;
     }
 }
 
-function fecharModalGraficoEvolucao() {
-    document.getElementById("modalGraficoEvolucao").style.display = "none";
-    if (window.chartEvolucao) {
-        window.chartEvolucao.destroy();
-        window.chartEvolucao = null;
+function getDadosAtividadeAno(ano, atividade) {
+    try {
+        if (!dadosEstatisticos[ano]) {
+            dadosEstatisticos[ano] = {};
+        }
+        if (!dadosEstatisticos[ano][atividade]) {
+            dadosEstatisticos[ano][atividade] = {
+                "Janeiro": 0, "Fevereiro": 0, "Marco": 0, "Abril": 0,
+                "Maio": 0, "Junho": 0, "Julho": 0, "Agosto": 0,
+                "Setembro": 0, "Outubro": 0, "Novembro": 0, "Dezembro": 0,
+                "Total": 0
+            };
+            salvarDadosEstatisticos();
+        }
+        return dadosEstatisticos[ano][atividade];
+    } catch(e) {
+        console.warn('Erro em getDadosAtividadeAno:', e.message);
+        return { "Total": 0 };
+    }
+}
+
+function salvarDadosEstatisticos() {
+    try {
+        localStorage.setItem("seate_dados_estatisticos", JSON.stringify(dadosEstatisticos));
+    } catch (e) {
+        console.warn('Erro ao salvar dados estatísticos:', e.message);
     }
 }
 
