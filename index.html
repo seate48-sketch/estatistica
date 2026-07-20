@@ -12,7 +12,7 @@
         .linha-busca-botao {
             display: flex;
             gap: 16px;
-           align-items: flex-end;
+            align-items: flex-end;
             flex-wrap: wrap;
             margin-bottom: 20px;
         }
@@ -1229,7 +1229,12 @@ function renderizarIndicadores() {
 }
 
 // ==================== ABRIR MODAL INDICADOR ====================
-var edicaoTravada = false;
+// Variáveis de trava INDIVIDUAIS para cada ano
+var edicaoTravada2022 = false;
+var edicaoTravada2023 = false;
+var edicaoTravada2024 = false;
+var edicaoTravada2025 = false;
+var edicaoTravada2026 = false;
 
 function abrirModalIndicador(ano, setor) {
     try {
@@ -1528,23 +1533,32 @@ function abrirModalIndicador(ano, setor) {
         
         container.innerHTML = html;
         
-        if (edicaoTravada) {
-            var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
+        // ============================================================
+        // RESTAURAR ESTADO DE TRAVAMENTO PARA O ANO ATUAL
+        // ============================================================
+        var travaVar = 'edicaoTravada' + ano;
+        var travaAtual = window[travaVar] || false;
+        var btn = document.getElementById("btnTravarEdicao");
+        var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
+        
+        if (travaAtual) {
+            btn.innerHTML = '🔓 Liberar Edição';
+            btn.classList.add('travado');
             for (var i = 0; i < inputs.length; i++) {
                 inputs[i].disabled = true;
-            }
-            var btn = document.getElementById("btnTravarEdicao");
-            if (btn) {
-                btn.innerHTML = '🔓 Liberar Edição';
-                btn.classList.add('travado');
+                inputs[i].style.backgroundColor = '#f0f0f0';
+                inputs[i].style.cursor = 'not-allowed';
             }
         } else {
-            var btn = document.getElementById("btnTravarEdicao");
-            if (btn) {
-                btn.innerHTML = '🔒 Travar Edição';
-                btn.classList.remove('travado');
+            btn.innerHTML = '🔒 Travar Edição';
+            btn.classList.remove('travado');
+            for (var i = 0; i < inputs.length; i++) {
+                inputs[i].disabled = false;
+                inputs[i].style.backgroundColor = '';
+                inputs[i].style.cursor = '';
             }
         }
+        // ============================================================
         
         if (isMensal) {
             var inputs = document.querySelectorAll('.input-mes-estatistica');
@@ -1652,17 +1666,24 @@ function salvarDadosEstatisticaModal() {
     }
 }
 
-// ==================== FUNÇÃO PARA ALTERNAR TRAVAR EDIÇÃO ====================
+// ==================== FUNÇÃO PARA ALTERNAR TRAVAR EDIÇÃO (INDIVIDUAL) ====================
 function alternarTravarEdicao() {
-    edicaoTravada = !edicaoTravada;
+    var ano = anoEstatisticaSelecionado || "2024";
+    var travaVar = 'edicaoTravada' + ano;
+    var travaAtual = window[travaVar] || false;
+    travaAtual = !travaAtual;
+    window[travaVar] = travaAtual;
+    
     var btn = document.getElementById("btnTravarEdicao");
     var inputs = document.querySelectorAll('#listaAtividadesEstatistica input');
     
-    if (edicaoTravada) {
+    if (travaAtual) {
         btn.innerHTML = '🔓 Liberar Edição';
         btn.classList.add('travado');
         for (var i = 0; i < inputs.length; i++) {
             inputs[i].disabled = true;
+            inputs[i].style.backgroundColor = '#f0f0f0';
+            inputs[i].style.cursor = 'not-allowed';
         }
         feedback("Campos travados para edição!");
     } else {
@@ -1670,6 +1691,8 @@ function alternarTravarEdicao() {
         btn.classList.remove('travado');
         for (var i = 0; i < inputs.length; i++) {
             inputs[i].disabled = false;
+            inputs[i].style.backgroundColor = '';
+            inputs[i].style.cursor = '';
         }
         feedback("Campos liberados para edição!");
     }
